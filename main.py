@@ -36,7 +36,7 @@ _GROUP_ID_RE = re.compile(r":GroupMessage:(\d+)")
     "astrbot_plugin_xilian_report",
     "Lichfa0405",
     "昔涟日报 - 聚合B站热点 / IT资讯 / 节日倒计时 / 一言",
-    "1.1.1",
+    "1.2.0",
     "参考 Ubot/ubot-plugin-wwreport 重写的模块化日报插件",
 )
 class XilianReportPlugin(Star):

@@ -127,6 +127,32 @@ astrbot_plugin_xilian_report/
 平台实例无需配置：插件会自动探测当前 AstrBot 实例的平台前缀
 （OneBot v11 / NapCat / QQ官方等都支持）。
 
+### 外观自定义（1.2.0+）
+
+全部在 WebUI 插件配置页完成，不用改代码：
+
+| 项 | 说明 |
+|---|---|
+| `custom_avatar` | 自定义头像：上传 png/jpg 或填图片 URL，替换左上角昔涟立绘；留空用内置立绘 |
+| `custom_bg_image` | 自定义背景图：上传 png/jpg 或填 URL，替换默认粉色背景 |
+| `custom_css` | 自定义 CSS 覆盖（代码编辑器）：追加在日报样式之后，可覆盖任意样式 |
+
+`custom_css` 常用示例：
+
+```css
+/* 换主题色 */
+.wrapper { background-color: #d8ecff; }
+.ww-title { color: #2f6fb0; }
+
+/* 调标题大小 */
+.ww-title { font-size: 52px; }
+
+/* 隐藏某个板块 */
+.three-border { display: none; }
+```
+
+> 改完配置后发一次 `/重置日报` 再 `/日报` 即可看到新效果（清掉当日缓存）。
+
 ### 板块开关
 
 每个板块都有 `block_<id>_enabled` 和 `block_<id>_cookie` 两个配置项。

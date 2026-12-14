@@ -4,6 +4,22 @@
     <meta charset="utf-8">
     <title>昔涟日报</title>
     <link rel="stylesheet" href="main.css">
+    {% if data.custom_css %}
+    <style>
+/* ===== 用户自定义 CSS 覆盖（来自插件配置） ===== */
+{{ data.custom_css }}
+    </style>
+    {% endif %}
+    {% if data.bg_image %}
+    <style>
+/* ===== 用户自定义背景图 ===== */
+.wrapper {
+    background-image: url("{{ data.bg_image }}");
+    background-size: cover;
+    background-position: center;
+}
+    </style>
+    {% endif %}
 </head>
 <body>
 <div class="wrapper">
@@ -11,7 +27,7 @@
         <!-- ========= 顶部：立绘 + 标题 + 日期卡 ========= -->
         <div class="top-border">
             <div class="ww-img">
-                <img src="./res/image/xilian.png" alt="昔涟" class="ww-img">
+                <img src="{{ data.avatar or './res/image/xilian.png' }}" alt="昔涟" class="ww-img">
             </div>
             <div class="top-title">
                 <p class="ww-title">{{ data.title }}</p>

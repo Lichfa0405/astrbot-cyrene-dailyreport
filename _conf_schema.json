@@ -45,6 +45,27 @@
     "default": ""
   },
 
+  "custom_avatar": {
+    "description": "自定义头像：上传 png/jpg 图片，或填图片 URL；留空使用内置昔涟立绘。改完后发「重置日报」再「日报」生效",
+    "type": "file",
+    "default": [],
+    "file_types": ["png", "jpg", "jpeg", "webp"]
+  },
+  "custom_bg_image": {
+    "description": "自定义日报背景图：上传 png/jpg 图片，或填图片 URL；留空使用默认粉色背景。改完后发「重置日报」再「日报」生效",
+    "type": "file",
+    "default": [],
+    "file_types": ["png", "jpg", "jpeg", "webp"]
+  },
+  "custom_css": {
+    "description": "自定义 CSS：追加在日报样式之后，可覆盖任意样式。例：.wrapper { background-color: #e0f0ff; }  .ww-title { font-size: 56px; }",
+    "type": "text",
+    "editor_mode": true,
+    "editor_language": "css",
+    "editor_theme": "vs-light",
+    "default": ""
+  },
+
   "block_festival_enabled": {
     "description": "开启 节日倒计时",
     "type": "bool",

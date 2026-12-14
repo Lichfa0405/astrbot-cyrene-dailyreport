@@ -46,6 +46,8 @@ body {
 .top-title {
   position: relative;
   width: 322px;
+  min-width: 0;
+  flex-shrink: 1;
   /* 常规流式布局：标题在上、副标题在下，避免大字号绝对定位溢出重叠 */
   display: flex;
   flex-direction: column;
@@ -70,47 +72,54 @@ body {
   font-size: 22px;
   line-height: 1.35;
   margin: 10px 0 0 0;
+  max-width: 300px;
+  overflow-wrap: break-word;
 }
 
 .top-date {
   background-color: #fdf1f5;
   border-radius: 10px;
-  height: 108px;
   width: 120px;
-  margin-top: 30px;
+  flex-shrink: 0;
+  margin-top: 20px;
+  padding: 12px 0 14px;
   position: relative;
   box-shadow: 4px 4px 8px rgba(208, 178, 188, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .top-date-week {
   color: #f384a7;
-  font-size: 35px;
+  font-size: 26px;
   font-family: "Noto Sans SC B";
-  position: absolute;
-  left: 40px;
-  top: -34px;
+  line-height: 1.2;
+  white-space: nowrap;
+  margin: 0 0 8px 0;
 }
 
 .top-date-date {
   color: white;
   font-family: "Noto Sans SC B";
-  font-size: 12px;
+  font-size: 13px;
   background-color: #f8a1b8;
-  margin-top: 50px;
-  height: 25px;
+  width: 92px;
+  height: 26px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
+  margin: 0;
 }
 
 .top-date-cn {
   font-family: "Noto Sans SC B";
   color: #f384a7;
   font-size: 15px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 0;
+  line-height: 1.2;
+  margin: 8px 0 0 0;
 }
 
 .one-border {

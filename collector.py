@@ -1,6 +1,7 @@
 # collector.py
 import asyncio
 from datetime import datetime
+from pathlib import Path
 
 from astrbot.api import logger
 
@@ -53,5 +54,28 @@ async def collect_report_data(config: dict) -> dict:
         "date": now.strftime("%Y-%m-%d"),
         "zh_date": get_lunar_date_str(now.date()),
         "full_show": config.get("full_show", False),
+        # 自定义：头像（本地路径或 URL，空则用内置昔涟立绘）、CSS 覆盖、背景图
+        "avatar": _image_src(config.get("custom_avatar", "")),
+        "bg_image": _image_src(config.get("custom_bg_image", "")),
+        "custom_css": str(config.get("custom_css", "") or ""),
         "blocks": rendered_blocks,
     }
+
+
+def _image_src(raw) -> str:
+    """解析自定义图片配置（file 控件的路径列表 / URL 字符串 / 本地路径）。
+
+    返回模板可用的图片地址；留空返回空字符串（模板回退到内置资源）。
+    """
+    if isinstance(raw, (list, tuple)):
+        raw = raw[0] if raw else ""
+    raw = str(raw or "").strip()
+    if not raw:
+        return ""
+    if raw.startswith(("http://", "https://", "data:", "file://")):
+        return raw
+    # 本地路径：转成 file:// URI，保证 file:// 页面加载时相对路径不出错
+    p = Path(raw).expanduser()
+    if not p.is_absolute():
+        p = Path.cwd() / p
+    return p.resolve().as_uri()
