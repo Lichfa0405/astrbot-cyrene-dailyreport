@@ -1,10 +1,10 @@
 # blocks/hitokoto.py
 from astrbot.api import logger
 
-from .base import BaseBlock, BlockMeta
-from . import register
-from ..http_client import AsyncHttpx, DEFAULT_HEADERS
+from ..http_client import DEFAULT_HEADERS, AsyncHttpx
 from ..models import Hitokoto
+from . import register
+from .base import BaseBlock, BlockMeta
 
 
 class HitokotoBlock(BaseBlock):

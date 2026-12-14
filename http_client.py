@@ -1,9 +1,9 @@
 # http_client.py
 import httpx
-from httpx import ConnectError, HTTPStatusError, Response, TimeoutException
 import tenacity
-from tenacity import retry, stop_after_attempt, wait_fixed
 from astrbot.api import logger
+from httpx import ConnectError, HTTPStatusError, Response, TimeoutException
+from tenacity import retry, stop_after_attempt, wait_fixed
 
 
 class AsyncHttpx:
@@ -45,7 +45,7 @@ class AsyncHttpx:
     async def post(
         cls, url: str, data: dict[str, str], headers: dict[str, str]
     ) -> Response:
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
             try:
                 response = await client.post(url, data=data, headers=headers)
                 response.raise_for_status()

@@ -3,9 +3,9 @@ import xml.etree.ElementTree as ET
 
 from astrbot.api import logger
 
-from .base import BaseBlock, BlockMeta
+from ..http_client import DEFAULT_HEADERS, AsyncHttpx
 from . import register
-from ..http_client import AsyncHttpx, DEFAULT_HEADERS
+from .base import BaseBlock, BlockMeta
 
 
 class ITNewsBlock(BaseBlock):

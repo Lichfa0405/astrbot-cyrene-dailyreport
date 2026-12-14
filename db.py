@@ -6,17 +6,24 @@ from pathlib import Path
 import aiosqlite
 from astrbot.api import logger
 
-# ↓↓↓ 唯一改动：不用 nonebot_plugin_localstore，用插件本地目录 ↓↓↓
+# 持久化数据目录：由 main.py 传入 AstrBot 的 plugin_data 目录，
+# 避免插件更新/重装时数据库被覆盖。
+# 未初始化时退回插件目录下的 data/（仅开发调试用）。
 DATA_PATH = Path(__file__).parent / "data"
 DATA_PATH.mkdir(parents=True, exist_ok=True)
-# ↑↑↑
-
 DB_PATH = DATA_PATH / "wwreport.db"
 LEGACY_CLOSE_FILE = DATA_PATH / "data.json"
 
 
-async def init_db() -> None:
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+async def init_db(data_dir: Path | None = None) -> None:
+    """初始化数据库。data_dir 为 AstrBot plugin_data 目录（推荐）。"""
+    global DB_PATH, LEGACY_CLOSE_FILE
+    if data_dir is not None:
+        data_dir = Path(data_dir)
+        data_dir.mkdir(parents=True, exist_ok=True)
+        DB_PATH = data_dir / "wwreport.db"
+        LEGACY_CLOSE_FILE = data_dir / "data.json"
+
     async with aiosqlite.connect(DB_PATH) as db:
         await db.execute(
             """
@@ -31,6 +38,7 @@ async def init_db() -> None:
         )
         await db.commit()
         await _migrate_legacy_close_file(db)
+        logger.info(f"[xilian] 数据库就绪: {DB_PATH}")
 
 
 async def _migrate_legacy_close_file(db: aiosqlite.Connection) -> None:
@@ -41,7 +49,12 @@ async def _migrate_legacy_close_file(db: aiosqlite.Connection) -> None:
         return
 
     try:
-        data = json.loads(LEGACY_CLOSE_FILE.read_text(encoding="utf8"))
+        # 兼容旧版插件目录里的 data.json
+        legacy = Path(__file__).parent / "data" / "data.json"
+        source = LEGACY_CLOSE_FILE if LEGACY_CLOSE_FILE.exists() else legacy
+        if not source.exists():
+            return
+        data = json.loads(source.read_text(encoding="utf8"))
         close_list = data.get("close") if isinstance(data, dict) else None
         if not isinstance(close_list, list):
             return
@@ -117,7 +130,7 @@ async def set_preferred_bot(group_id: int, bot_id: int | None) -> None:
         await db.commit()
 
 
-async def set_last_sender(group_id: int, bot_id: int) -> None:
+async def set_last_sender(group_id: int, bot_id: int | None) -> None:
     now = int(time.time())
     async with aiosqlite.connect(DB_PATH) as db:
         await db.execute(
@@ -134,23 +147,22 @@ async def set_last_sender(group_id: int, bot_id: int) -> None:
 
 
 async def get_group_config(group_id: int) -> dict | None:
-    async with aiosqlite.connect(DB_PATH) as db:
-        async with db.execute(
-            """
+    async with aiosqlite.connect(DB_PATH) as db, db.execute(
+        """
             SELECT enabled, preferred_bot_id, last_sender_bot_id
             FROM group_push_config
             WHERE group_id = ?
             """,
-            (group_id,),
-        ) as cursor:
-            row = await cursor.fetchone()
-            if not row:
-                return None
-            return {
-                "enabled": bool(row[0]),
-                "preferred_bot_id": int(row[1]) if row[1] is not None else None,
-                "last_sender_bot_id": int(row[2]) if row[2] is not None else None,
-            }
+        (group_id,),
+    ) as cursor:
+        row = await cursor.fetchone()
+        if not row:
+            return None
+        return {
+            "enabled": bool(row[0]),
+            "preferred_bot_id": int(row[1]) if row[1] is not None else None,
+            "last_sender_bot_id": int(row[2]) if row[2] is not None else None,
+        }
 
 
 async def get_all_group_configs(enabled_only: bool = False) -> list[dict]:
@@ -162,9 +174,8 @@ async def get_all_group_configs(enabled_only: bool = False) -> list[dict]:
     if enabled_only:
         query += " WHERE enabled = 1"
 
-    async with aiosqlite.connect(DB_PATH) as db:
-        async with db.execute(query, params) as cursor:
-            rows = await cursor.fetchall()
+    async with aiosqlite.connect(DB_PATH) as db, db.execute(query, params) as cursor:
+        rows = await cursor.fetchall()
 
     return [
         {

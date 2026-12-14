@@ -1,6 +1,16 @@
 name: astrbot_plugin_xilian_report
 display_name: 昔涟日报
-desc: 聚合 B站热点 / IT资讯 / 节日倒计时 / 一言，生成日报图片
-version: 1.0.0
-author: 你的名字
-repo: https://github.com/你的用户名/astrbot_plugin_xilian_report
+short_desc: 聚合 B站热点 / IT资讯 / 节日倒计时 / 一言，每天定时生成并推送日报图片
+desc: |
+  昔涟日报是一个聚合日报插件：每天定时生成一张粉色调的日报图片，
+  推送到已开启的群聊。支持板块：节日倒计时、B站热点、IT资讯、
+  60S读世界（可选）、今日一言。板块可单独开关、可配置 Cookie。
+version: "1.1.0"
+author: Lichfa0405
+repo: https://github.com/Lichfa0405/astrbot-cyrene-dailyreport
+category: utility
+tags:
+  - daily-report
+  - news
+  - image
+astrbot_version: ">=4.16,<5"

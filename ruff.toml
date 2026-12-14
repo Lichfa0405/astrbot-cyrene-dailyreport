@@ -1,0 +1,6 @@
+# 插件代码风格：保留宽泛异常捕获（板块抓取/推送必须兜底，不能因单点失败崩溃）
+[lint]
+ignore = ["BLE001", "S110"]
+
+[lint.per-file-ignores]
+"blocks/*" = ["BLE001"]

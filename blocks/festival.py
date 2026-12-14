@@ -1,6 +1,6 @@
 # blocks/festival.py
-from .base import BaseBlock, BlockMeta
 from . import register
+from .base import BaseBlock, BlockMeta
 
 
 class FestivalBlock(BaseBlock):

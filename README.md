@@ -10,16 +10,20 @@ AstrBot 的聚合日报插件。每天定时生成一张粉色调的日报图片
 
 - **一张图聚合多个信息源**：节日倒计时 / B站热点 / IT资讯 / 60S读世界 / 今日一言
 - **板块化架构**：每个板块独立实现，可单独开关、可配置 Cookie
-- **配置驱动扩展**：在 WebUI 里填一段 JSON 就能接入新数据源，不用改代码
-- **定时推送**：每天指定时间自动推送到配置的群
-- **平台实例可配置**：支持 NapCat / QQ官方 / 微信等多平台（填写平台实例 ID）
+- **定时推送**：每天 08:01 自动推送到已开启的群（用 `日报状态` 命令开关）
+- **多平台适配**：自动探测当前平台实例，支持 OneBot v11 / NapCat / QQ官方等
 - **渲染独立**：图片渲染失败不影响主流程，缓存命中直接返回
+- **数据持久化**：数据库与缓存存放在 AstrBot 的 `plugin_data` 目录，插件更新/重装不丢数据
 
 ---
 
 ## 安装
 
-### 1. 安装依赖
+### 方式 1：插件市场 / WebUI 安装（推荐）
+
+在 AstrBot WebUI 的插件市场搜索「昔涟日报」安装，或直接上传 zip。
+
+### 方式 2：手动安装
 
 ```bash
 pip install -r requirements.txt
@@ -28,9 +32,7 @@ playwright install --with-deps chromium
 
 > **注意**：AstrBot 已自带 `httpx`、`pydantic`、`jinja2`、`playwright`，所以 `requirements.txt` 里**不要**再声明它们，否则每次启动 AstrBot 都会重新下载（playwright 的 wheel 有 48MB）。
 
-### 2. 放置插件
-
-将整个 `astrbot_plugin_xilian_report/` 目录放到 AstrBot 的插件目录下：
+将整个插件目录放到 AstrBot 的插件目录下：
 
 ```
 <AstrBot>/data/plugins/astrbot_plugin_xilian_report/
@@ -47,7 +49,7 @@ astrbot_plugin_xilian_report/
 ├── main.py                # 插件入口：命令、定时调度、推送
 ├── collector.py           # 数据聚合：并发调用各板块
 ├── render.py              # HTML → PNG 渲染
-├── date_utils.py          # 节日倒计时计算
+├── date_utils.py          # 节日倒计时 / 农历日期计算
 ├── http_client.py         # 带重试的 HTTP 客户端
 ├── db.py                  # 群配置存储（SQLite）
 ├── models.py              # Pydantic 数据模型
@@ -58,17 +60,21 @@ astrbot_plugin_xilian_report/
 │   ├── bili_hot.py        # B站热点
 │   ├── it_news.py         # IT资讯
 │   ├── six_news.py        # 60S读世界
-│   ├── hitokoto.py        # 今日一言
-│   └── custom.py          # 通用板块（配置驱动）
+│   └── hitokoto.py        # 今日一言
 ├── templates/xilian_report/   # 渲染模板
 │   ├── main.html
 │   ├── main.css
 │   └── res/                   # 字体、图标、立绘
-├── data/                      # 运行时生成：数据库和缓存
 ├── _conf_schema.json      # 配置 schema
 ├── metadata.yaml          # 插件元数据
+├── logo.png               # 插件 Logo
+├── LICENSE                # MIT 许可
+├── THIRD_PARTY_NOTICES.md # 第三方字体/资源声明
 └── requirements.txt
 ```
+
+> 运行时数据（数据库、图片缓存）存放在 AstrBot 数据目录的
+> `plugin_data/astrbot_plugin_xilian_report/` 下，不在插件目录内。
 
 ---
 
@@ -78,9 +84,10 @@ astrbot_plugin_xilian_report/
 |---|---|---|
 | `/日报` 或 `/昔涟日报` | 所有人 | 生成并发送日报图片 |
 | `/日报帮助` | 所有人 | 查看指令列表 |
-| `/日报状态 <群号>` | 管理员 | 开启指定群推送 |
-| `/日报状态 --close <群号>` | 管理员 | 关闭指定群推送 |
-| `/测试推送日报` | 管理员 | 立即对配置的目标测试推送一次 |
+| `/日报状态` | 管理员 | 显示当前群推送状态；在群内使用时也可开关本群推送 |
+| `/日报状态 <群号...>` | 管理员 | 开启指定群推送 |
+| `/日报状态 --close <群号...>` | 管理员 | 关闭指定群推送 |
+| `/测试推送日报` | 管理员 | 立即对所有已开启群测试推送一次 |
 | `/日报自检` | 管理员 | 查看数据库和推送状态 |
 | `/重置日报` | 管理员 | 清除今日缓存 |
 
@@ -103,45 +110,22 @@ astrbot_plugin_xilian_report/
 
 | 项 | 默认 | 说明 |
 |---|---|---|
-| `auto_send` | `true` | 是否开启定时推送 |
-| `push_groups` | 空 | 推送目标，详见下方「推送目标格式」 |
-| `push_platform_id` | `093` | 平台实例 ID，填纯群号时使用 |
-| `push_hour` | `8` | 推送小时（0-23） |
-| `push_minute` | `1` | 推送分钟（0-59） |
+| `auto_send` | `true` | 是否开启每日 08:01 定时推送 |
 | `notify_superuser` | `true` | 推送完成后私聊管理员 |
 | `notify_group_id` | `0` | 推送结果通知群号（留空不通知） |
+| `self_check_hour` / `self_check_minute` | `7` / `45` | 每日自检时间 |
 
-### 推送目标格式（`push_groups`）
+### 推送目标怎么管理
 
-支持两种格式，多个用英文逗号分隔：
+推送目标**不在配置文件里**，而是通过命令按群开关（存 SQLite，重启不丢）：
 
-**格式 1：纯群号**
+1. 机器人所在群里发 `/日报状态`（管理员）→ 开启本群每日推送
+2. 或带上群号批量操作：`/日报状态 1102322910 1102322911`
+3. 关闭：`/日报状态 --close <群号...>`
+4. `/测试推送日报` 立即对所有已开启群推送一次验证
 
-```
-1102322910
-```
-
-会自动用 `push_platform_id` 拼接成 `093:GroupMessage:1102322910`。
-
-**格式 2：完整 UMO**
-
-```
-093:GroupMessage:1102322910
-```
-
-**UMO 怎么查**：在群里发一次 `/日报`，然后看 AstrBot 日志，会有一条 `[xilian][DEBUG] UMO = xxx` 记录（如果没开调试，见「常见问题 - 怎么知道我的平台实例 ID」）。
-
-多个示例：
-
-```
-1102322910,1102322911
-```
-
-或混合：
-
-```
-1102322910,093:GroupMessage:1102322911
-```
+平台实例无需配置：插件会自动探测当前 AstrBot 实例的平台前缀
+（OneBot v11 / NapCat / QQ官方等都支持）。
 
 ### 板块开关
 
@@ -161,44 +145,7 @@ astrbot_plugin_xilian_report/
 
 ## 加一个新板块
 
-### 方式 1：配置驱动（推荐，无需改代码）
-
-在 WebUI 的 `custom_blocks` 里填一段 JSON 数组，每一条就是一个新板块。
-
-```json
-[
-  {
-    "id": "zhihu",
-    "title": "知乎热榜",
-    "icon": "./res/icon/hitokoto.png",
-    "url": "https://www.zhihu.com/api/v3/feed/topstory/hot-lists/total",
-    "format": "json",
-    "items_path": "data",
-    "title_key": "target.title",
-    "limit": 10,
-    "layout": "full",
-    "order": 35
-  }
-]
-```
-
-字段说明：
-
-| 字段 | 必填 | 说明 |
-|---|---|---|
-| `id` | ✅ | 唯一标识，配置开关会变成 `block_<id>_enabled` |
-| `title` | ✅ | 显示的标题 |
-| `icon` | ⬜ | 图标相对路径，可复用 `./res/icon/` 下的现有图标 |
-| `url` | ✅ | 数据源 URL |
-| `format` | ⬜ | `json` / `rss` / `text`，默认 `json` |
-| `items_path` | ⬜ | JSON 里取列表的路径，如 `data.list`。留空则按整段处理 |
-| `title_key` | ⬜ | 每条数据里取标题的键，如 `title` / `name` / `target.title`。留空会自动尝试常见键 |
-| `limit` | ⬜ | 最多显示几条，默认 10 |
-| `layout` | ⬜ | `full`（整行）/ `half`（半栏，与另一个 half 并排），默认 `full` |
-| `order` | ⬜ | 排序，小的在前，默认 50 |
-| `cookie` | ⬜ | 若接口需要登录，填 Cookie 字符串 |
-
-### 方式 2：写代码（复杂逻辑）
+板块通过写代码扩展（继承 `BaseBlock`）：
 
 1. 在 `blocks/` 下新建 `xxx.py`，继承 `BaseBlock`
 2. 实现 `fetch(ctx, cookie)` 和 `to_template(raw)`
@@ -285,33 +232,13 @@ sudo pkill -f "astrbot run"
 
 如果 AstrBot 用 guardian 管理，会自动拉起新进程。
 
-### 提示 `cannot find platform for session aiocqhttp:GroupMessage:xxx`
+### 推送失败 / 提示找不到平台
 
-平台实例 ID 写错了。用 `/日报` 命令抓一下真实的 UMO：
+1.1.0 起插件会自动探测平台实例前缀，一般无需配置。若仍失败：
 
-1. 在目标群里发一次 `/日报`
-2. 看日志里 `[xilian][DEBUG] UMO = xxx`
-3. 冒号前的那段（如 `093`）就是 `push_platform_id` 该填的值
-
-### 怎么知道我的平台实例 ID
-
-两种方式：
-
-**方式 1：看日志里的 UMO**
-
-在 `main.py` 的 `cmd_report` 里临时加一行：
-
-```python
-logger.error(f"[xilian][DEBUG] UMO = {event.unified_msg_origin}")
-```
-
-在目标群发一次 `/日报`，看日志。
-
-**方式 2：看 AstrBot 启动日志**
-
-```bash
-sudo grep -iE "platform|adapter" /var/log/astrbot/astrbot.log | grep -iE "instance|loaded"
-```
+1. 看 AstrBot 日志里 `[xilian] 使用平台实例前缀: xxx` 是否正确
+2. 确认机器人在目标群里、且该群已用 `/日报状态` 开启推送
+3. 用 `/测试推送日报` 手动验证一次
 
 ### 推送 2 分钟后还没收到
 
@@ -323,7 +250,7 @@ sudo tail -50 /var/log/astrbot/astrbot.log | grep -iE "xilian|push"
 
 - `目标群: 1 成功: 1` → 已发送，QQ 那边可能延迟
 - `目标群: 1 成功: 0 失败: 1` → 发送失败，看失败详情
-- 完全没 `[xilian]` → 定时任务没触发，检查 `push_hour` / `push_minute`
+- 完全没 `[xilian]` → 定时任务没触发，检查 WebUI 配置里 `auto_send` 是否开启
 
 ---
 
@@ -341,14 +268,15 @@ sudo tail -50 /var/log/astrbot/astrbot.log | grep -iE "xilian|push"
 
 ### 打包上传
 
-排除缓存和运行时数据：
+插件市场要求 zip 不超过 **16MB**。发布前确认没有把 `__pycache__`、`data/`、`.git` 打进去：
 
 ```bash
-zip -r astrbot_plugin_xilian_report.zip astrbot_plugin_xilian_report \
-  -x "*/__pycache__/*" "*.pyc" ".git/*" \
-     "astrbot_plugin_xilian_report/data/cache/*" \
-     "astrbot_plugin_xilian_report/data/*.db"
+zip -r astrbot_plugin_xilian_report.zip . \
+  -x "*/__pycache__/*" "*.pyc" ".git/*" "data/*" "*.zip" "_render_tmp_*"
 ```
+
+> 1.1.0 起运行时数据已迁出插件目录（存到 AstrBot 的 `plugin_data/`），
+> 插件目录内不再产生缓存文件。
 
 ### AstrBot 4.28.1+ 的原地更新
 
@@ -370,4 +298,6 @@ sudo bash deploy_xilian.sh /tmp/astrbot_plugin_xilian_report.zip
 
 ## 许可
 
-参考原 Ubot 插件重写。原始插件遵循相应开源协议，本重写版本以 MIT 发布。
+代码以 [MIT](LICENSE) 发布。参考 [Ubot/ubot-plugin-wwreport](https://github.com/UsotsukiKaze/Ubot)
+的设计重写，未直接复制其代码。内置字体与第三方资源声明见
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

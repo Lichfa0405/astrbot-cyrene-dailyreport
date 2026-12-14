@@ -20,11 +20,6 @@ body {
   font-display: swap;
 }
 
-@font-face {
-  font-family: "SSFangTangTi";
-  src: url("./res/font/SSFangTangTi.ttf");
-}
-
 .wrapper {
   width: 578px;
   background-color: #ffc0cb;
@@ -54,7 +49,7 @@ body {
 }
 
 .ww-title {
-  font-family: "SSFangTangTi";
+  font-family: "Noto Sans SC B";
   color: #f7a0b5;
   font-size: 87px;
   position: absolute;

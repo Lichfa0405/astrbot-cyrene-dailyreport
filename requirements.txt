@@ -1,9 +1,5 @@
-httpx>=0.27.0
+# AstrBot 已自带 httpx / pydantic / jinja2 / playwright，无需重复声明
 tenacity>=8.2.0
-pydantic>=2.0.0
 aiosqlite>=0.19.0
-jinja2>=3.1.0
-playwright>=1.40.0
 zhdate>=0.1
-chinesecalendar>=1.9.0
 lunardate>=0.2.0

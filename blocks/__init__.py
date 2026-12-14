@@ -1,5 +1,5 @@
 # blocks/__init__.py
-from .base import BaseBlock, BlockMeta
+from .base import BaseBlock
 
 _REGISTRY: dict[str, BaseBlock] = {}
 
@@ -22,8 +22,10 @@ def list_blocks() -> list[BaseBlock]:
 
 
 # 自动导入所有板块模块，触发 register()
-from . import festival   # noqa: E402, F401
-from . import bili_hot   # noqa: E402, F401
-from . import it_news    # noqa: E402, F401
-from . import six_news   # noqa: E402, F401
-from . import hitokoto   # noqa: E402, F401
+from . import (
+    bili_hot,  # noqa: F401
+    festival,  # noqa: F401
+    hitokoto,  # noqa: F401
+    it_news,  # noqa: F401
+    six_news,  # noqa: F401
+)

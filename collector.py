@@ -49,7 +49,7 @@ async def collect_report_data(config: dict) -> dict:
     return {
         "title": config.get("report_title", "昔涟日报"),
         "subtitle": config.get("report_subtitle", "把今天的好消息，轻轻装进信箱。"),
-        "week": "一二三四五六日"[now.weekday()],
+        "week": "星期" + "一二三四五六日"[now.weekday()],
         "date": now.strftime("%Y-%m-%d"),
         "zh_date": get_lunar_date_str(now.date()),
         "full_show": config.get("full_show", False),
