@@ -5,7 +5,7 @@ desc: |
   昔涟日报是一个聚合日报插件：每天定时生成一张粉色调的日报图片，
   推送到已开启的群聊。支持板块：节日倒计时、B站热点、IT资讯、
   60S读世界（可选）、今日一言。板块可单独开关、可配置 Cookie。
-version: "1.1.0"
+version: "1.1.1"
 author: Lichfa0405
 repo: https://github.com/Lichfa0405/astrbot-cyrene-dailyreport
 category: utility

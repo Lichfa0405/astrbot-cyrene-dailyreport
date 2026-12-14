@@ -46,24 +46,30 @@ body {
 .top-title {
   position: relative;
   width: 322px;
+  /* 常规流式布局：标题在上、副标题在下，避免大字号绝对定位溢出重叠 */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 6px;
 }
 
 .ww-title {
   font-family: "Noto Sans SC B";
   color: #f7a0b5;
-  font-size: 87px;
-  position: absolute;
-  top: -73px;
-  left: -10px;
+  font-size: 60px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  margin: 0;
 }
 
 .ww-tip {
   color: #f7c1d4;
   font-family: "Noto Sans SC B";
-  font-size: 33px;
-  position: absolute;
-  top: 73px;
-  left: 20px;
+  font-size: 22px;
+  line-height: 1.35;
+  margin: 10px 0 0 0;
 }
 
 .top-date {
