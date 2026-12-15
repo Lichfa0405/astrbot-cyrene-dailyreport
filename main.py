@@ -24,7 +24,7 @@ try:
 except ImportError:  # AstrBot < 4.30
     from astrbot.core.utils.astrbot_path import get_astrbot_data_path
 
-# 持久化数据放在 AstrBot 数据目录，避免插件更新/重装时被覆盖
+# 持久化数据统一放在 AstrBot 数据目录的 plugin_data 下，避免插件更新/重装时被覆盖
 DATA_DIR = Path(get_astrbot_data_path()) / "plugin_data" / "astrbot_plugin_xilian_report"
 CACHE_DIR = DATA_DIR / "cache"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -36,7 +36,7 @@ _GROUP_ID_RE = re.compile(r":GroupMessage:(\d+)")
     "astrbot_plugin_xilian_report",
     "Lichfa0405",
     "昔涟日报 - 聚合B站热点 / IT资讯 / 节日倒计时 / 一言",
-    "1.2.0",
+    "1.2.1",
     "参考 Ubot/ubot-plugin-wwreport 重写的模块化日报插件",
 )
 class XilianReportPlugin(Star):
